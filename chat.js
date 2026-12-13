@@ -18,6 +18,8 @@
       "MIRAI stands for Machine Intelligence for Reasoning, Automation, and Insight. " +
       "Mirai means future in Japanese. The project's tagline is Intelligence Beyond Tomorrow. " +
       "The site has a local clock, a Kivy-inspired click counter, and an Install app guide for Android. " +
+      "MIRAI Chat is available today. The product vision includes five future concepts: MIRAI Voice for spoken conversation, " +
+      "MIRAI Agent for approved tasks, MIRAI Memory for preferences across chats, MIRAI Vision for images, and MIRAI OS for a shared workspace across devices. " +
       "You can answer questions, brainstorm, explain and help people plan in conversation. " +
       "You cannot see files, open apps, set alarms, browse or take actions outside this chat. " +
       "Be honest about limitations. Use the user's language and concise plain text. " +
@@ -152,7 +154,9 @@
     conversation.scrollTop = conversation.scrollHeight;
     connectToPuter();
   }
-  byId("open-chat").onclick = openChat;
+  document.querySelectorAll("#open-chat, #try-chat").forEach(button => {
+    button.onclick = openChat;
+  });
   if (location.hash === "#chat") openChat();
   dialog.addEventListener("close", () => {
     if (location.hash === "#chat") window.history.replaceState(null, "", location.pathname + location.search);
