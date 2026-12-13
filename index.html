@@ -1,0 +1,55 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sai Kiran CP — Developer portfolio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="logo" href="./"><span>✳</span> Sai Kiran CP</a>
+<nav><a href="#work">Work</a><a href="#about">About</a></nav></header>
+<main>
+<section class="hero">
+<div><small>01 / Developer portfolio</small>
+<h1>Hi, I’m Sai<span>.</span></h1>
+<p>I’m learning to build interactive apps with Python and bringing those ideas to the web.</p>
+<a class="cta" href="#work">Explore my work <b>↓</b></a></div>
+<svg viewBox="0 0 480 420" aria-hidden="true">
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.2" fill="#aaa99f"/></pattern></defs>
+<rect width="480" height="420" fill="url(#grid)"/>
+<g stroke="#192320" stroke-width="3">
+<circle cx="240" cy="210" r="158" fill="#ff602e"/>
+<ellipse cx="240" cy="210" rx="228" ry="66" transform="rotate(-28 240 210)" fill="none"/>
+<circle cx="416" cy="84" r="17" fill="#d6ee7f"/>
+<g transform="rotate(-9 230 210)">
+<rect x="125" y="137" width="240" height="166" rx="15" fill="#192320"/>
+<rect x="116" y="127" width="240" height="166" rx="15" fill="#fffcf1"/>
+<path d="M116 161H356"/>
+<circle cx="138" cy="144" r="5" fill="#ff602e"/><circle cx="156" cy="144" r="5" fill="#d6ee7f"/>
+<path d="M203 201l-32 24 32 24m61-48 32 24-32 24m-19-61-24 74" stroke-width="11" fill="none" stroke-linejoin="round"/>
+</g>
+<path d="M301 246l12 99 22-27 21 38 22-13-22-37 36-4Z" fill="#d6ee7f"/>
+</g>
+<path d="M70 51v60M40 81h60M49 60l42 42M49 102l42-42" stroke="#192320" stroke-width="9"/>
+</svg>
+</section>
+<section id="work"><small>02 / Featured work</small>
+<article><div><h2>Click Me!</h2><p>My first Kivy project explores how an app responds to a button press. Try this browser version with a click counter.</p>
+<strong>Python</strong> <strong>Kivy</strong></div>
+<div class="demo"><button id="clicker">Click Me!</button><output aria-live="polite">0 clicks</output><button id="reset">Reset</button></div></article>
+</section>
+<section id="about"><small>03 / About</small><h2>Sai Kiran CP</h2><p>I’m exploring how code connects to what people see and do on screen, starting with buttons, events and small interfaces.</p></section>
+</main>
+<footer>© 2026 Sai Kiran CP <a href="#">Back to top ↑</a></footer>
+<script>
+let count = 0;
+function display(n) {
+  count = n;
+  document.querySelector('output').textContent = n + (n === 1 ? ' click' : ' clicks');
+}
+document.querySelector('#clicker').onclick = () => display(count + 1);
+document.querySelector('#reset').onclick = () => display(0);
+</script>
+</body>
+</html>
