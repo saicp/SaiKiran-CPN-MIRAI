@@ -1,55 +1,108 @@
 ﻿<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sai Kiran CP — Developer portfolio</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050912">
+  <meta name="description" content="Project MIRAI is Sai Kiran CP’s concept for a personal AI agent. Explore the ideas behind Machine Intelligence for Reasoning, Automation, and Insight.">
+  <title>Project MIRAI — Intelligence Beyond Tomorrow</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="main.js"></script>
 </head>
 <body>
-<header><a class="logo" href="./"><span>✳</span> Sai Kiran CP</a>
-<nav><a href="#work">Work</a><a href="#about">About</a></nav></header>
-<main>
-<section class="hero">
-<div><small>01 / Developer portfolio</small>
-<h1>Hi, I’m Sai<span>.</span></h1>
-<p>I’m learning to build interactive apps with Python and bringing those ideas to the web.</p>
-<a class="cta" href="#work">Explore my work <b>↓</b></a></div>
-<svg viewBox="0 0 480 420" aria-hidden="true">
-<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.2" fill="#aaa99f"/></pattern></defs>
-<rect width="480" height="420" fill="url(#grid)"/>
-<g stroke="#192320" stroke-width="3">
-<circle cx="240" cy="210" r="158" fill="#ff602e"/>
-<ellipse cx="240" cy="210" rx="228" ry="66" transform="rotate(-28 240 210)" fill="none"/>
-<circle cx="416" cy="84" r="17" fill="#d6ee7f"/>
-<g transform="rotate(-9 230 210)">
-<rect x="125" y="137" width="240" height="166" rx="15" fill="#192320"/>
-<rect x="116" y="127" width="240" height="166" rx="15" fill="#fffcf1"/>
-<path d="M116 161H356"/>
-<circle cx="138" cy="144" r="5" fill="#ff602e"/><circle cx="156" cy="144" r="5" fill="#d6ee7f"/>
-<path d="M203 201l-32 24 32 24m61-48 32 24-32 24m-19-61-24 74" stroke-width="11" fill="none" stroke-linejoin="round"/>
-</g>
-<path d="M301 246l12 99 22-27 21 38 22-13-22-37 36-4Z" fill="#d6ee7f"/>
-</g>
-<path d="M70 51v60M40 81h60M49 60l42 42M49 102l42-42" stroke="#192320" stroke-width="9"/>
-</svg>
-</section>
-<section id="work"><small>02 / Featured work</small>
-<article><div><h2>Click Me!</h2><p>My first Kivy project explores how an app responds to a button press. Try this browser version with a click counter.</p>
-<strong>Python</strong> <strong>Kivy</strong></div>
-<div class="demo"><button id="clicker">Click Me!</button><output aria-live="polite">0 clicks</output><button id="reset">Reset</button></div></article>
-</section>
-<section id="about"><small>03 / About</small><h2>Sai Kiran CP</h2><p>I’m exploring how code connects to what people see and do on screen, starting with buttons, events and small interfaces.</p></section>
-</main>
-<footer>© 2026 Sai Kiran CP <a href="#">Back to top ↑</a></footer>
-<script>
-let count = 0;
-function display(n) {
-  count = n;
-  document.querySelector('output').textContent = n + (n === 1 ? ' click' : ' clicks');
-}
-document.querySelector('#clicker').onclick = () => display(count + 1);
-document.querySelector('#reset').onclick = () => display(0);
-</script>
+  <main>
+    <section class="hero" id="home" aria-labelledby="name">
+      <div class="landscape" aria-hidden="true"></div>
+      <header class="wrap">
+        <a class="brand" href="#home"><img src="mark.svg" width="44" height="36" alt="">Project MIRAI</a>
+        <nav aria-label="Main">
+          <a href="#home" aria-current="location">Home</a>
+          <a href="#vision">Vision</a>
+          <a href="#creator">Creator</a>
+        </nav>
+        <a class="github" href="https://github.com/saicp/SaiKiran-CPN-MIRAI" aria-label="View project on GitHub">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58l-.02-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.09-.73.09-.73 1.2.08 1.84 1.23 1.84 1.23 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.46-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.65.24 2.87.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.49 5.92.43.37.82 1.1.82 2.22l-.01 3.31c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/>
+          </svg>
+          <span>GitHub</span>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
+        </a>
+      </header>
+
+      <div class="wrap intro">
+        <p class="eyebrow">AI agent concept</p>
+        <h1 id="name">
+          <span class="sr-only">MIRAI</span>
+          <svg viewBox="0 0 520 102" aria-hidden="true">
+            <defs>
+              <linearGradient id="silver" x2="0" y2="1">
+                <stop stop-color="#fff"/><stop offset="1" stop-color="#dceaff"/>
+              </linearGradient>
+            </defs>
+            <path fill="url(#silver)" d="M0 101V1h16l42 57 42-57h16v100H98V32L58 86 18 32v69z
+              M157 1h19v100h-19z
+              M217 101V1h66c24 0 37 14 37 33 0 17-10 29-27 32l32 35h-24l-44-50h25c13 0 19-7 19-17s-6-16-19-16h-46v83z
+              M348 101 401 1h18l53 100h-21l-41-79-41 79z
+              M501 1h19v100h-19z"/>
+            <path fill="#79ceff" d="m410 72 15 29h-30z"/>
+          </svg>
+        </h1>
+        <p class="tagline">Intelligence Beyond Tomorrow.</p>
+        <p class="expansion">Machine Intelligence for Reasoning,<br> Automation, and Insight</p>
+        <a class="cta" href="#vision">Explore the vision
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg>
+        </a>
+      </div>
+
+      <div class="wrap horizon">
+        <div class="clock" hidden>
+          <svg viewBox="0 0 40 40" width="40" height="40" stroke="currentColor" stroke-linecap="round" fill="none" aria-hidden="true">
+            <circle cx="20" cy="20" r="18" stroke-opacity=".65"/>
+            <path id="hours" d="M20 20V12" stroke-width="2"/>
+            <path id="minutes" d="M20 20V7" stroke-width="1.5"/>
+            <path id="seconds" d="M20 24V5" stroke="#74c8ff"/>
+            <circle cx="20" cy="20" r="1.5" fill="currentColor"/>
+          </svg>
+          <div>
+            <span class="label">Local time</span>
+            <time id="time"></time>
+          </div>
+          <time id="date"></time>
+        </div>
+        <div class="translation"><span lang="ja">未来</span><span class="label">Future</span></div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="vision" aria-labelledby="vision-title">
+      <p class="eyebrow">The vision</p>
+      <h2 id="vision-title">What could MIRAI do?</h2>
+      <p class="body-copy">Imagine asking, “I have 30 minutes before my next meeting. What can I get done?” Here’s how I’d like MIRAI to help.</p>
+      <ol class="steps">
+        <li><h3>Reasoning</h3><p>Compare the time you have with your task list and suggest a job that fits, like reviewing a two-page proposal.</p></li>
+        <li><h3>Automation</h3><p>With your permission, open the proposal and pull up the notes from your last discussion.</p></li>
+        <li><h3>Insight</h3><p>Point out what changed since the last draft and highlight the questions you still need to answer.</p></li>
+      </ol>
+    </section>
+
+    <section class="wrap section creator" id="creator" aria-labelledby="creator-name">
+      <div>
+        <p class="eyebrow">The creator</p>
+        <h2 id="creator-name">Sai Kiran CP</h2>
+        <p class="body-copy">I’m learning to build interactive apps with Python. MIRAI means “future” in Japanese, and it’s the name I chose for the AI agent I want to build.</p>
+        <a href="https://github.com/saicp">My GitHub profile ↗</a>
+      </div>
+      <article>
+        <h3>My first Kivy project</h3>
+        <p>I started with a button that responds to a press. Try this browser version with a click counter.</p>
+        <div class="demo">
+          <button id="clicker">Click Me!</button>
+          <output>0 clicks</output>
+          <button id="reset">Reset</button>
+        </div>
+      </article>
+    </section>
+  </main>
+  <footer class="wrap">© 2026 Sai Kiran CP <a href="#home">Back to top ↑</a></footer>
 </body>
 </html>

@@ -1,38 +1,248 @@
-﻿*{box-sizing:border-box}
-body{background:#f8f6ed;color:#192320;font:18px Arial,sans-serif;width:min(1120px,89%);margin:auto}
-header,footer,nav,.logo,.cta{display:flex;align-items:center;justify-content:space-between}
-header,footer{padding:24px 0}
-nav{gap:30px}
-a{color:inherit;text-decoration:none;font-weight:bold}
-a:hover{text-decoration:underline;text-underline-offset:5px}
-.logo{gap:10px;font-size:22px;letter-spacing:-1px}
-span{color:#f55422}
-.logo span{font-size:36px}
-section,footer{border-top:1px solid #192320;padding-block:56px}
-.hero,article{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:5%}
-.hero{padding-block:7%}
-svg{width:100%}
-small,strong,output{font: bold 14px monospace}
-small{text-transform:uppercase;letter-spacing:1.5px}
-h1,h2{letter-spacing:-.075em;line-height:1;margin:24px 0}
-h1{font-size:clamp(65px,9vw,116px)}
-h2{font-size:clamp(42px,5vw,68px)}
-p{font-size:clamp(18px,1.6vw,23px);line-height:1.55;max-width:43ch;color:#434b46;margin-bottom:32px}
-.cta,button{background:#192320;color:white;border-radius:36px;padding:16px 24px;font:bold 17px Arial;cursor:pointer;border:none}
-.cta{width:fit-content;gap:28px}
-b{color:#d6ee7f;font-size:23px}
-article{margin-top:28px}
-strong{display:inline-block;border:1px solid;padding:7px 14px;border-radius:24px}
-.demo{background:#d6ee7f;border:2px solid;border-radius:20px;display:grid;justify-items:center;gap:20px;padding:54px 0 32px}
-#clicker{font-size:26px;background:#fffcf1;color:inherit;border:2px solid;box-shadow:5px 6px;padding:18px 40px}
-#clicker:active{transform:translate(4px,5px);box-shadow:1px 1px}
-#reset{background:none;color:inherit;text-decoration:underline;font-size:15px;padding:10px}
-footer{font-size:15px}
-@media(max-width:740px){
-.hero,article{grid-template-columns:1fr;gap:32px}
-.hero,section{padding-block:40px}
-svg{max-width:370px;justify-self:center}
-nav{gap:16px;font-size:15px}
-.logo{font-size:18px;gap:5px}
-.logo span{font-size:26px}
+﻿:root {
+  color-scheme: dark;
+  --sky: #88d4ff;
+  --line: rgb(191 219 255 / 18%);
+  --ink: #040912;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--ink);
+  color: #f4f8ff;
+  font: 16px/1.55 "Segoe UI", system-ui, sans-serif;
+}
+
+h1, h2, h3, p { margin: 0; }
+svg, img { display: block; }
+a { color: inherit; text-decoration: none; }
+a:hover { color: var(--sky); }
+button { color: inherit; cursor: pointer; font: inherit; }
+:focus-visible { outline: 3px solid var(--sky); outline-offset: 6px; }
+.sr-only {
+  width: 1px;
+  height: 1px;
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.wrap { width: min(86%, 1380px); margin-inline: auto; }
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: max(100svh, 50vw);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+.landscape {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(0deg, var(--ink), transparent 20%),
+    linear-gradient(90deg, rgb(4 9 18 / 50%), transparent 60%),
+    url("mirai.png") 74% 51% / cover;
+}
+
+header, footer, .horizon, .clock, .translation, .demo, nav, .brand, .github, .cta {
+  display: flex;
+  align-items: center;
+}
+header, footer, .horizon { justify-content: space-between; }
+
+header {
+  height: clamp(82px, 11vh, 112px);
+  position: relative;
+  border-bottom: 1px solid var(--line);
+}
+.brand { gap: 12px; font-size: 21px; font-weight: 600; letter-spacing: -.04em; }
+nav { position: absolute; left: 50%; transform: translateX(-50%); gap: 42px; }
+nav a { font-size: 15px; color: #c5cddb; font-weight: 500; padding-block: 10px; }
+nav [aria-current] { color: white; border-bottom: 2px solid var(--sky); }
+.github {
+  border: 1px solid rgb(210 231 255 / 33%);
+  background: rgb(9 23 43 / 45%);
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 2rem;
+  gap: 9px;
+  padding: 10px 19px;
+}
+.github:hover { border-color: var(--sky); }
+
+.intro { align-self: center; padding-block: 58px 68px; }
+.eyebrow, .label {
+  color: var(--sky);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: .21em;
+}
+.eyebrow { display: flex; gap: 14px; align-items: center; }
+.eyebrow::before { content: ""; height: 1px; width: 38px; background: currentColor; }
+h1 { width: min(40vw, 605px); margin: 28px 0 22px; }
+h1 svg { width: 100%; }
+.tagline {
+  font-size: clamp(23px, 2.18vw, 36px);
+  letter-spacing: -.032em;
+  line-height: 1.25;
+  color: #bce5ff;
+  font-weight: 500;
+}
+.expansion {
+  color: #ced8e5;
+  font-size: clamp(18px, 1.48vw, 24px);
+  line-height: 1.55;
+  margin-block: 21px 37px;
+}
+.cta, #clicker {
+  width: fit-content;
+  padding: 15px 24px;
+  gap: 24px;
+  border-radius: 50px;
+  background: linear-gradient(110deg, #a7e2ff, #69baff);
+  color: #031323;
+  border: 0;
+  font-size: 16px;
+  font-weight: 600;
+  transition: box-shadow .2s;
+}
+.cta:hover, #clicker:hover { color: #031323; box-shadow: 0 0 30px rgb(90 179 255 / 35%); }
+.cta:active, #clicker:active { background: white; }
+
+.horizon { padding-block: 28px 36px; border-top: 1px solid var(--line); }
+.clock[hidden] { display: none; }
+.clock { gap: 16px; line-height: 1; font-variant-numeric: tabular-nums; }
+.clock svg { color: #cbe8ff; }
+.clock .label { display: block; font-size: 10px; margin-bottom: 4px; }
+#time { font-size: 23px; font-weight: 500; letter-spacing: .04em; }
+#date {
+  border-left: 1px solid var(--line);
+  margin-left: 6px;
+  padding: 7px 0 7px 24px;
+  font-size: 15px;
+  color: #c4d0df;
+}
+.translation { margin-left: auto; gap: 12px; }
+.translation [lang] { font-size: 23px; letter-spacing: .15em; }
+.translation .label { font-size: 11px; color: #b9d4ef; }
+
+.section { padding: clamp(68px, 8vw, 130px) 0; }
+h2 { font-weight: 500; font-size: clamp(36px, 4.4vw, 70px); letter-spacing: -.045em; line-height: 1.1; margin: 25px 0; }
+h3 { font-weight: 500; font-size: 25px; letter-spacing: -.025em; }
+.body-copy { max-width: 60ch; font-size: clamp(18px, 1.4vw, 22px); color: #c4d0df; }
+.steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5%;
+  margin: 60px 0 0;
+  padding: 0;
+}
+.steps li { border-top: 1px solid var(--line); }
+.steps li::before {
+  content: "0" counter(list-item);
+  display: block;
+  font: 14px Consolas, monospace;
+  color: var(--sky);
+  margin: 20px 0 32px;
+}
+.steps p, article p { color: #aab9cf; margin-top: 12px; font-size: 17px; }
+.creator, footer { border-top: 1px solid var(--line); }
+.creator { display: grid; grid-template-columns: 1.2fr 1fr; gap: 9%; align-items: center; }
+.creator a { display: inline-block; margin-top: 24px; color: var(--sky); }
+.creator a:hover, #reset:hover { text-decoration: underline; }
+article { border-radius: 20px; border: 1px solid var(--line); padding: clamp(20px, 3vw, 45px); background: #091624; }
+.demo { gap: 18px; flex-wrap: wrap; margin-top: 24px; }
+#clicker { padding: 11px 20px; }
+#reset { background: none; border: 0; margin-left: auto; color: var(--sky); padding: 10px 0; }
+footer { padding-block: 30px; color: #b9c6d8; font-size: 14px; }
+
+@media (min-width: 851px) and (max-aspect-ratio: 13/10) {
+  .landscape {
+    background-size: auto, auto, 132% auto;
+    background-position: center, center, 74% center;
+    background-repeat: no-repeat;
+    mask-image: linear-gradient(transparent calc(50% - 37vw), black calc(50% - 27vw), black calc(50% + 23vw), transparent calc(50% + 37vw));
+  }
+}
+@media (max-width: 1000px) {
+  .wrap { width: 90%; }
+  nav { gap: 26px; }
+  .creator { gap: 5%; }
+}
+@media (max-width: 850px) {
+  .hero { grid-template-rows: auto auto minmax(max(240px, 58vw), 1fr) auto; }
+  .landscape {
+    grid-row: 3 / 5;
+    top: -54px;
+    overflow: hidden;
+    background: none;
+  }
+  .landscape::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    height: 100%;
+    aspect-ratio: 1672 / 941;
+    /* The ring is 26.7% from the right edge of the artwork. */
+    transform: translateX(calc(26.7% - 50vw));
+    mask-image: linear-gradient(90deg, transparent 46.6%, black 55%, black 91.6%, transparent);
+    background:
+      linear-gradient(0deg, var(--ink) 3%, rgb(4 9 18 / 80%) 12%, transparent 23%, transparent 80%, var(--ink)),
+      url("mirai.png") center / cover;
+  }
+  .intro { padding-block: 38px 8px; text-align: center; }
+  .intro .eyebrow { justify-content: center; }
+  .intro .eyebrow::after { content: ""; height: 1px; width: 38px; background: currentColor; }
+  h1 { width: min(80vw, 465px); margin: 22px auto 18px; }
+  .tagline { font-size: clamp(20px, 4.9vw, 28px); }
+  .expansion { margin: 15px 0 24px; }
+  .cta { margin: auto; }
+  .horizon { grid-row: 4; padding-block: 22px; }
+  .steps, .creator { grid-template-columns: 1fr; gap: 36px; }
+  .steps li::before { float: left; margin: 14px 14px 0 0; line-height: 38px; }
+  .steps h3 { margin-top: 14px; }
+}
+@media (max-width: 680px) {
+  header { height: 70px; }
+  .brand { font-size: 17px; gap: 7px; }
+  .brand img { width: 33px; }
+  nav { position: static; transform: none; margin-left: auto; gap: 17px; }
+  nav a { font-size: 14px; }
+  nav [aria-current], .github span, .github svg:last-child { display: none; }
+  .github { padding: 10px; margin-left: 8px; border: 0; background: none; }
+  .intro { padding-block: 38px 0; }
+  .eyebrow { font-size: 10px; }
+  .expansion { font-size: 16px; }
+  .cta { padding: 13px 22px; font-size: 15px; gap: 18px; }
+  .translation { display: none; }
+  .clock { gap: 12px; }
+  #time { font-size: 19px; }
+  #date { margin-left: 0; padding-left: 13px; font-size: 13px; line-height: 1.5; }
+  .clock svg { width: 34px; }
+  footer { font-size: 13px; }
+}
+@media (max-width: 370px) {
+  .brand { font-size: 15px; }
+  nav { gap: 11px; }
+  .github { margin-left: 0; }
+  .demo { gap: 12px; }
+  #clicker { padding-inline: 12px; }
+}
+@media (max-width: 680px) and (max-height: 760px) {
+  header { height: 60px; }
+  .intro { padding-top: 24px; }
+  h1 { width: min(74vw, 300px); margin-block: 14px; }
+  .expansion { margin-block: 10px 16px; }
+  .horizon { padding-block: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .cta, #clicker { transition: none; }
 }
