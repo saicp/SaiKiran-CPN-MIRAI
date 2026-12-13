@@ -48,11 +48,11 @@ button { color: inherit; cursor: pointer; font: inherit; }
     url("mirai.png") 74% 51% / cover;
 }
 
-header, footer, .horizon, .clock, .translation, .demo, nav, .brand, .github, .cta {
+header, .visitors, .horizon, .clock, .translation, .demo, nav, .brand, .github, .cta {
   display: flex;
   align-items: center;
 }
-header, footer, .horizon { justify-content: space-between; }
+header, .horizon { justify-content: space-between; }
 
 header {
   height: clamp(82px, 11vh, 112px);
@@ -161,7 +161,19 @@ article { border-radius: 20px; border: 1px solid var(--line); padding: clamp(20p
 .demo { gap: 18px; flex-wrap: wrap; margin-top: 24px; }
 #clicker { padding: 11px 20px; }
 #reset { background: none; border: 0; margin-left: auto; color: var(--sky); padding: 10px 0; }
-footer { padding-block: 30px; color: #b9c6d8; font-size: 14px; }
+footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding-block: 30px;
+  color: #b9c6d8;
+  font-size: 14px;
+}
+footer a { justify-self: end; }
+.visitors { gap: 9px; }
+.visitors svg, #visitor-count { color: var(--sky); }
+#visitor-count { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 @media (min-width: 851px) and (max-aspect-ratio: 13/10) {
   .landscape {
@@ -226,7 +238,8 @@ footer { padding-block: 30px; color: #b9c6d8; font-size: 14px; }
   #time { font-size: 19px; }
   #date { margin-left: 0; padding-left: 13px; font-size: 13px; line-height: 1.5; }
   .clock svg { width: 34px; }
-  footer { font-size: 13px; }
+  footer { grid-template-columns: 1fr auto; font-size: 13px; }
+  .visitors { grid-area: 1 / 1 / 2 / -1; justify-self: center; }
 }
 @media (max-width: 370px) {
   .brand { font-size: 15px; }

@@ -18,6 +18,12 @@ Project MIRAI keeps the conversation in page memory. Each request includes the c
 
 Open the website in Chrome and tap **Install app**. If Chrome offers a native installation prompt, follow it. Otherwise use Chrome’s menu to install or add the website to your home screen. Once cached, the website shell works offline. Signing in and chatting require an internet connection.
 
+## Site visitors
+
+The footer shows an approximate total of browsers since the counter launched. On the published GitHub Pages site, the first visit increments a shared [CountAPI](https://countapi.mileshilliard.com/) counter. A local storage flag makes later visits read-only. Local previews and browsers that block storage only read the total. A dash means the count is unavailable.
+
+The request uses a public counter key and omits cookies and the referrer. CountAPI receives the browser's IP address. Clearing site data or using another browser can count someone again, and anyone can modify the public counter.
+
 ## Local development
 
 From this directory, run `python -m http.server 8000 --bind 127.0.0.1` and open [the local website](http://127.0.0.1:8000/). No build step is needed.

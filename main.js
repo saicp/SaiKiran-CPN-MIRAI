@@ -45,6 +45,44 @@ function display(n) {
 }
 document.querySelector("#clicker").onclick = () => display(count + 1);
 document.querySelector("#reset").onclick = () => display(0);
+
+async function showVisitors() {
+  const counter = document.querySelector("#visitor-count");
+  if (!counter) return;
+
+  const key = "saicp_cpn_mirai_visitors_v1";
+  const published = location.hostname === "saicp.github.io" &&
+    location.pathname.startsWith("/SaiKiran-CPN-MIRAI/");
+  let addVisitor = false;
+  try {
+    addVisitor = published && !localStorage.getItem(key);
+  } catch {
+    // Read only when the browser blocks storage.
+  }
+
+  try {
+    const action = addVisitor ? "hit" : "get";
+    const response = await fetch(`https://countapi.mileshilliard.com/api/v1/${action}/${key}`, {
+      cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer",
+      signal: AbortSignal.timeout(6000)
+    });
+    if (!published && response.status === 404) {
+      counter.textContent = "0";
+      return;
+    }
+    if (!response.ok) return;
+    const { value } = await response.json();
+    const total = Number(value);
+    if (!/^\d+$/.test(value) || !Number.isSafeInteger(total)) return;
+    counter.textContent = total.toLocaleString();
+    if (addVisitor) localStorage.setItem(key, "1");
+  } catch {
+    // Keep the footer usable offline or when the counter is blocked.
+  }
+}
+
+showVisitors();
+
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   navigator.serviceWorker.register("./sw.js").catch(() => {
     document.querySelector("#install-note").textContent =
