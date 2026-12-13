@@ -220,7 +220,7 @@
     let answer = "";
     try {
       const stream = await window.puter.ai.chat([system, ...history, user], {
-        model: "openai/gpt-4.1-mini",
+        model: "gpt-4.1-mini",
         stream: true,
         max_tokens: 1200
       });
