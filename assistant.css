@@ -64,6 +64,7 @@ dialog .dialog-bar .close:focus-visible { outline-offset: 1px; outline-width: 2p
 .setting-line:has(#remember) { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 21px; }
 #preferences label { font-weight: 500; cursor: pointer; }
 #preferences p { color: #b9cbe1; font-size: 13px; line-height: 1.5; }
+#preferences #voice-choice:not(:empty) { margin-top: 7px; color: var(--sky); overflow-wrap: anywhere; }
 #preferences #settings-status:not(:empty) { color: var(--sky); margin-top: 12px; }
 #preferences select, #preferences input[type="text"], #preferences textarea {
   width: 100%;

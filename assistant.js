@@ -38,7 +38,8 @@ function setupAssistant(setDraft, update) {
         const clean = (key, size) => typeof saved[key] === "string" ? saved[key].slice(0, size) : "";
         preferences = {
           remember: true, nickname: clean("nickname", 48), style: clean("style", 40),
-          notes: clean("notes", 220), language: clean("language", 16), auto: saved.auto === true
+          notes: clean("notes", 220), language: clean("language", 16),
+          voice: clean("voice", 512) || "default", auto: saved.auto === true
         };
       }
     } catch {
@@ -77,6 +78,7 @@ function setupAssistant(setDraft, update) {
     el("style-choice").value = preferences.style || "";
     el("notes").value = preferences.notes || "";
     el("voice-lang").value = preferences.language || "";
+    refreshVoices(preferences.voice || "default");
     el("auto-speak").checked = canSpeak && !!preferences.auto;
     el("settings-status").textContent = "";
   }
@@ -103,7 +105,11 @@ function setupAssistant(setDraft, update) {
   };
   el("preference-form").onsubmit = event => {
     event.preventDefault();
-    const voice = { language: el("voice-lang").value, auto: el("auto-speak").checked };
+    const voice = {
+      language: el("voice-lang").value,
+      voice: el("voice-type").value,
+      auto: el("auto-speak").checked
+    };
     if (remember.checked) {
       const next = {
         ...voice, remember: true, nickname: el("nickname").value.trim(),
@@ -141,46 +147,155 @@ function setupAssistant(setDraft, update) {
   });
   loadPreferences();
 
+  // Web Speech has no standard gender field. Match labelled voices first,
+  // then common named voices. Keep every installed voice selectable by name.
+  const voiceType = el("voice-type");
+  const language = el("voice-lang");
+  const normalize = lang => lang.replaceAll("_", "-").toLowerCase();
+  const voiceKey = voice => "device:" + (voice.voiceURI || voice.name) + ":" + voice.lang;
+  const femaleNames = new Set([
+    "zira", "hazel", "samantha", "karen", "victoria", "moira", "tessa", "susan", "aria", "jenny",
+    "sara", "sonia", "libby", "neerja", "heera", "swara", "kalpana", "lekha", "ava", "allison",
+    "serena", "veena", "amelie", "hortense", "helena", "kyoko", "nanami", "denise", "elvira",
+    "sapna", "sobhana", "pallavi", "shruti", "स्वरा", "ಸಪ್ನಾ", "ശോഭന", "பல்லவி", "శ్రుతి", "七海"
+  ]);
+  const maleNames = new Set([
+    "david", "mark", "george", "daniel", "alex", "fred", "tom", "aaron", "guy", "ryan", "ravi",
+    "prabhat", "madhur", "rishi", "hemant", "oliver", "james", "richard", "paul", "pablo", "jorge",
+    "thomas", "ichiro", "keita", "henri", "alvaro", "álvaro", "gagan", "midhun", "valluvar", "mohan",
+    "मधुर", "ಗಗನ್", "മിഥുൻ", "வள்ளுவர்", "మోహన్", "圭太"
+  ]);
+  function voiceKind(voice) {
+    const name = voice.name.toLowerCase().replaceAll("_", " ");
+    if (/\b(female|woman|feminine)\b/.test(name)) return "female";
+    if (/\b(male|man|masculine)\b/.test(name)) return "male";
+    for (const word of name.split(/[^\p{L}\p{M}]+/u)) {
+      if (femaleNames.has(word)) return "female";
+      if (maleNames.has(word)) return "male";
+    }
+    return "";
+  }
+
+  function availableVoices(lang) {
+    if (!canSpeak) return [];
+    const target = normalize(lang);
+    const base = target.split("-")[0];
+    const rank = voice => 4 * (normalize(voice.lang) === target) +
+      (voice.default ? 2 : 0) + (voice.localService ? 1 : 0);
+    return synth.getVoices()
+      .filter(voice => normalize(voice.lang).split("-")[0] === base)
+      .sort((a, b) => rank(b) - rank(a));
+  }
+
+  function resolveVoice(lang, type) {
+    const voices = availableVoices(lang);
+    if (type === "female" || type === "male") {
+      const match = voices.find(v => voiceKind(v) === type);
+      if (match) return { voice: match, pitch: 1, hint: match.name };
+      const lower = type === "male";
+      return {
+        pitch: lower ? 0.82 : 1.16,
+        hint: "No matching voice identified. Trying a " + (lower ? "lower" : "higher") + " pitch on the default voice."
+      };
+    }
+    const voice = voices.find(v => voiceKey(v) === type);
+    return {
+      voice, pitch: 1,
+      hint: voice?.name || (type?.startsWith("device:") ? "Saved voice unavailable. Using the device default." : "")
+    };
+  }
+
+  function describeVoice() {
+    el("voice-choice").textContent = resolveVoice(language.value || navigator.language, voiceType.value).hint;
+  }
+
+  function refreshVoices(selected) {
+    const group = el("device-voices");
+    const voices = availableVoices(language.value || navigator.language);
+    group.replaceChildren(...voices.map(v => new Option(v.name, voiceKey(v))));
+    group.hidden = !voices.length;
+    if (selected.startsWith("device:") && !voices.some(v => voiceKey(v) === selected)) {
+      group.append(new Option("Saved voice (unavailable)", selected));
+      group.hidden = false;
+    }
+    voiceType.value = selected;
+    if (!voiceType.value) voiceType.value = "default";
+    describeVoice();
+  }
+
+  voiceType.disabled = !canSpeak;
+  language.onchange = () => {
+    stopSpeaking();
+    refreshVoices(voiceType.value.startsWith("device:") ? "default" : voiceType.value);
+  };
+  voiceType.onchange = () => {
+    stopSpeaking();
+    describeVoice();
+  };
+  if (canSpeak) {
+    synth.getVoices();
+    synth.addEventListener?.("voiceschanged", () => {
+      if (settings.open) refreshVoices(voiceType.value);
+    });
+  }
+
   function stopSpeaking() {
     if (!playback) return;
-    const { button, original } = playback;
+    const { button, original, finished } = playback;
     playback = null;
     button.textContent = original;
+    button.hidden = !finished;
     button.setAttribute("aria-pressed", "false");
     synth.cancel();
   }
 
-  function speak(text, button, language) {
-    const same = playback?.button === button;
+  // Feed a single utterance at a time so cancellation also discards queued text.
+  function startPlayback(button, lang, type) {
     stopSpeaking();
-    if (same || !canSpeak || recording) return;
-    const session = { button, original: button.textContent };
+    const session = { button, original: button.textContent, pending: "", finished: false };
     playback = session;
+    button.hidden = false;
     button.textContent = "Stop reading";
     button.setAttribute("aria-pressed", "true");
-    const failed = () => {
+    const choice = resolveVoice(lang, type);
+    function failed(event) {
       if (session !== playback) return;
       stopSpeaking();
-      const hint = "Couldn’t play audio. Try another voice language or check your device’s speech settings.";
+      const hint = event?.error === "not-allowed"
+        ? "Automatic audio was blocked. Tap Read aloud to play this reply."
+        : "Couldn’t play audio. Try another voice or check your device’s speech settings.";
       if (settings.open) el("settings-status").textContent = hint;
       else notify(hint);
-    };
-    // Keep each utterance short enough for mobile speech engines.
-    const parts = text.trim().split(/(?<=[.!?。！？])\s+|\n+/u);
+    }
     function next() {
-      if (session !== playback) return;
-      if (!parts.length) return stopSpeaking();
-      let phrase = parts.shift();
-      if (phrase.length > 180) {
-        const boundary = phrase.lastIndexOf(" ", 180);
-        const end = boundary > 70 ? boundary : 180;
-        parts.unshift(phrase.slice(end).trim());
-        phrase = phrase.slice(0, end);
+      if (session !== playback || session.utterance) return;
+      const text = session.pending.trimStart();
+      if (!text) {
+        if (session.finished) stopSpeaking();
+        return;
       }
+
+      // Speak full sentences as they arrive. Split long passages at a word
+      // boundary instead of waiting for an entire paragraph or reading tokens.
+      const boundary = /[.!?।。！？]+["’”')\]]*(?=\s|$)|\n/u.exec(text);
+      let end = boundary ? boundary.index + boundary[0].length : text.length;
+      if (end > 180) {
+        const space = text.lastIndexOf(" ", 180);
+        end = space > 70 ? space : 180;
+      } else if (!boundary && !session.finished) {
+        return;
+      }
+      session.pending = text.slice(end);
       try {
-        const utterance = new SpeechSynthesisUtterance(phrase);
-        utterance.lang = language || navigator.language || "en";
-        utterance.onend = next;
+        const utterance = new SpeechSynthesisUtterance(text.slice(0, end).trim());
+        if (choice.voice) utterance.voice = choice.voice;
+        utterance.lang = choice.voice?.lang || lang;
+        utterance.pitch = choice.pitch;
+        utterance.onend = () => {
+          if (session.utterance !== utterance) return;
+          session.utterance = null;
+          next();
+        };
         utterance.onerror = failed;
         session.utterance = utterance;
         synth.speak(utterance);
@@ -188,7 +303,18 @@ function setupAssistant(setDraft, update) {
         failed();
       }
     }
-    next();
+    return (chunk, done = false) => {
+      if (session !== playback) return;
+      session.pending += chunk;
+      session.finished = done;
+      next();
+    };
+  }
+
+  function playText(text, button, lang, type) {
+    if (playback?.button === button) return stopSpeaking();
+    if (!canSpeak || recording) return;
+    startPlayback(button, lang || navigator.language, type)(text, true);
   }
 
   el("preview-voice").disabled = el("auto-speak").disabled = !canSpeak;
@@ -200,25 +326,45 @@ function setupAssistant(setDraft, update) {
       kn: "ನಮಸ್ಕಾರ, ನಾನು ಮಿರಾಯ್.", ml: "നമസ്കാരം, ഞാൻ മിറായ് ആണ്.",
       fr: "Bonjour, je suis Miraï.", es: "Hola, soy Mirai.", ja: "こんにちは、ミライです。"
     };
-    speak(samples[lang.split("-")[0]] || "Hello, I’m Mirai. How can I help?", el("preview-voice"), lang);
+    const sample = samples[lang.split("-")[0]] || "Hello, I’m Mirai. How can I help?";
+    playText(sample, el("preview-voice"), lang, el("voice-type").value);
   };
 
-  function addPlayback(body, answer) {
-    if (!canSpeak) return;
+  function prepareReply(body, fromVoice) {
+    if (!canSpeak) return null;
     const button = document.createElement("button");
     button.type = "button";
     button.className = "read-reply";
     button.textContent = "Read aloud";
-    button.setAttribute("aria-pressed", "false");
-    button.onclick = () => speak(answer, button, preferences.language);
+    button.hidden = true;
     body.after(button);
-    if (preferences.auto && el("chat").open && !settings.open && !document.hidden) button.click();
+    const visible = () => el("chat").open && !settings.open && !document.hidden;
+    // Create the stream once. Stopping it must silence every later chunk.
+    const stream = fromVoice && visible()
+      ? startPlayback(button, preferences.language || navigator.language, preferences.voice)
+      : null;
+    button.onclick = stopSpeaking;
+    return {
+      append(chunk) {
+        if (stream && visible()) stream(chunk);
+      },
+      finish(answer) {
+        stream?.("", true);
+        button.hidden = false;
+        button.onclick = () => playText(answer, button, preferences.language, preferences.voice);
+        if (!fromVoice && preferences.auto && visible()) button.click();
+      },
+      cancel() {
+        if (playback?.button === button) stopSpeaking();
+        button.remove();
+      }
+    };
   }
 
   function listening(value) {
     question.readOnly = value;
     mic.setAttribute("aria-pressed", String(value));
-    label(mic, value ? "Finish dictation" : "Dictate message");
+    label(mic, value ? "Finish question" : "Ask by voice");
     el("cancel-dictation").hidden = !value;
     update();
   }
@@ -254,7 +400,12 @@ function setupAssistant(setDraft, update) {
       listening(true);
       notify("Starting microphone…");
       speech.onstart = () => {
-        if (recording === speech) notify("Listening… Tap the microphone to finish.");
+        if (recording === speech) notify(question.value.trim()
+          ? "Listening… I’ll add this to your draft."
+          : "Listening… Your question will send when you finish.");
+      };
+      speech.onspeechend = () => {
+        if (recording === speech) speech.stop();
       };
       speech.onresult = event => {
         if (recording !== speech) return;
@@ -281,11 +432,20 @@ function setupAssistant(setDraft, update) {
         recording = null;
         listening(false);
         if (!transcript) return notify("No speech detected. Please try again.");
-        const draft = [question.value.trimEnd(), transcript].filter(Boolean).join(" ");
-        setDraft(draft.slice(0, question.maxLength));
-        notify(draft.length > question.maxLength
-          ? "Draft truncated to 4,000 characters. Check the ending before sending."
-          : "Review your words, then press Send.");
+        if (!el("chat").open || settings.open || document.hidden) return;
+        const previous = question.value.trimEnd();
+        const draft = [previous, transcript].filter(Boolean).join(" ");
+        setDraft(draft.slice(0, question.maxLength), true);
+        // Only a complete, voice-only question can go straight to the model.
+        if (draft.length > question.maxLength) {
+          notify("Draft truncated to 4,000 characters. Check the ending before sending.");
+        } else if (previous) {
+          notify("Added to your draft. Press Send when ready.");
+        } else if (el("send").disabled) {
+          notify("Your question is ready. Connect and sign in, then press Send.");
+        } else {
+          el("composer").requestSubmit();
+        }
       };
       speech.start();
     } catch {
@@ -306,11 +466,11 @@ function setupAssistant(setDraft, update) {
   });
 
   return {
-    context, addPlayback, stopAll, clearPreferences,
+    context, prepareReply, stopAll, clearPreferences,
     get listening() { return !!recording; },
     showVoiceHelp() {
       if (SpeechInput) {
-        notify("Tap the microphone, speak, then review your draft before sending.");
+        notify("Tap the microphone and ask a question. I’ll answer aloud when you finish.");
         mic.focus();
       } else question.focus();
     }

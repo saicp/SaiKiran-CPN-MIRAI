@@ -110,7 +110,7 @@
           </svg>
           <button id="try-voice" aria-haspopup="dialog">Try voice <span aria-hidden="true">↗</span></button>
           <h3>MIRAI Voice</h3>
-          <p>Dictate a question, review it before sending, and listen to replies in supported browsers.</p>
+          <p>Tap the microphone and ask a question. MIRAI sends it when you finish speaking and reads the answer aloud.</p>
         </li>
         <li>
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -214,7 +214,7 @@
         <button id="cancel-dictation" hidden>Cancel</button>
       </div>
       <form id="composer">
-        <button type="button" id="mic" aria-label="Dictate message" title="Dictate message" aria-pressed="false" aria-describedby="mic-notice">
+        <button type="button" id="mic" aria-label="Ask by voice" title="Ask by voice" aria-pressed="false" aria-describedby="mic-notice">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2" width="7" height="13" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-3 0h6"/></svg>
         </button>
         <textarea id="question" aria-label="Message MIRAI" placeholder="Message MIRAI…" rows="1" maxlength="4000" autocomplete="off" required></textarea>
@@ -223,7 +223,7 @@
         </button>
         <button type="button" id="stop" aria-label="Stop response" hidden>■</button>
       </form>
-      <p class="mic-notice" id="mic-notice">Your browser may send audio to its speech service.</p>
+      <p class="mic-notice" id="mic-notice">Voice questions send automatically. Your browser may process audio online.</p>
       <p class="disclosure">GPT-4.1 Mini via Puter · AI can make mistakes.</p>
     </div>
   </dialog>
@@ -254,10 +254,18 @@
           <option value="ja-JP">Japanese</option>
           <option value="es-ES">Spanish</option>
         </select>
-        <label class="setting-line" for="auto-speak">Read replies aloud
+        <label class="setting-line" for="voice-type">Reply voice</label>
+        <select id="voice-type" aria-describedby="voice-choice">
+          <option value="default">Device default</option>
+          <option value="female">Female</option>
+          <option value="male">Male</option>
+          <optgroup id="device-voices" label="Individual voices" hidden></optgroup>
+        </select>
+        <p id="voice-choice" role="status"></p>
+        <label class="setting-line" for="auto-speak">Read typed replies aloud
           <input type="checkbox" id="auto-speak" role="switch">
         </label>
-        <p id="voice-help">Voices depend on your device. Your browser may process audio or text through an online speech service.</p>
+        <p id="voice-help">Voice questions always get spoken replies when supported. Your browser may process audio or text online.</p>
         <label class="setting-line" for="remember">Remember on this device
           <input type="checkbox" id="remember" role="switch" aria-controls="profile">
         </label>

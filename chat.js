@@ -18,7 +18,7 @@
       "MIRAI stands for Machine Intelligence for Reasoning, Automation, and Insight. " +
       "Mirai means future in Japanese. The project's tagline is Intelligence Beyond Tomorrow. " +
       "The site has a local clock, a Kivy-inspired click counter, and an Install app guide for Android. " +
-      "MIRAI Voice supports dictation and reading replies aloud in compatible browsers. " +
+      "MIRAI Voice sends spoken questions automatically and speaks the answers. The voice settings offer Male, Female and available device voices. " +
       "Voice and memory settings let people opt in to saved preferences on this device. " +
       "The product vision includes MIRAI Agent for approved tasks, MIRAI Vision for images, and MIRAI OS for a shared workspace across devices. " +
       "You can answer questions, brainstorm, explain and help people plan in conversation. " +
@@ -28,6 +28,7 @@
   };
 
   let history = [];
+  let voiceDraft = false;
   let active = null;
   let signedIn = false;
   let connecting = false;
@@ -124,7 +125,8 @@
     }
   };
 
-  function setDraft(text) {
+  function setDraft(text, fromVoice = false) {
+    voiceDraft = fromVoice && !!text.trim();
     question.value = text;
     question.style.height = "auto";
     question.style.height = question.scrollHeight + "px";
@@ -204,7 +206,7 @@
     return body;
   }
 
-  question.oninput = () => setDraft(question.value);
+  question.oninput = () => setDraft(question.value, voiceDraft);
   question.onkeydown = event => {
     if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
       event.preventDefault();
@@ -215,6 +217,7 @@
 
   stop.onclick = () => {
     if (!active) return;
+    active.audio?.cancel();
     active.body.textContent += "\n[Stopped]";
     active = null;
     status.textContent = "Stopped displaying the reply. Puter may still count this request.";
@@ -227,18 +230,23 @@
     const text = question.value.trim();
     if (assistant.listening || !text || !signedIn || active || !navigator.onLine) return;
     assistant.stopAll();
+    const fromVoice = voiceDraft;
     const user = { role: "user", content: text };
     appendMessage("user", text);
-    const current = { body: appendMessage("assistant", "Thinking…") };
+    const body = appendMessage("assistant", "Thinking…");
+    const current = { body, audio: assistant.prepareReply(body, fromVoice) };
     active = current;
     status.textContent = "";
     setDraft("");
     conversation.scrollTop = conversation.scrollHeight;
-    question.focus();
+    if (!fromVoice) question.focus();
 
     let answer = "";
     try {
-      const stream = await window.puter.ai.chat([system, ...assistant.context(), ...history, user], {
+      const instruction = fromVoice
+        ? { ...system, content: system.content + " This is a voice question. Start with a short direct sentence and use natural spoken language." }
+        : system;
+      const stream = await window.puter.ai.chat([instruction, ...assistant.context(), ...history, user], {
         model: "gpt-4.1-mini",
         stream: true,
         max_tokens: 1200
@@ -251,19 +259,21 @@
         const follow = conversation.scrollHeight - conversation.scrollTop - conversation.clientHeight < 60;
         answer += chunk.text;
         current.body.textContent = answer;
+        current.audio?.append(chunk.text);
         if (follow) conversation.scrollTop = conversation.scrollHeight;
       }
       if (active !== current) return;
       if (!answer.trim()) throw new Error("Empty response");
       history = [...history, user, { role: "assistant", content: answer }].slice(-12);
       const follow = conversation.scrollHeight - conversation.scrollTop - conversation.clientHeight < 60;
-      assistant.addPlayback(current.body, answer);
+      current.audio?.finish(answer);
       if (follow) conversation.scrollTop = conversation.scrollHeight;
     } catch (error) {
       if (active !== current) return;
+      current.audio?.cancel();
       current.body.textContent = answer ? answer + "\n[Reply interrupted]" : "No reply received.";
       status.textContent = showError(error);
-      if (!question.value) setDraft(text);
+      if (!question.value) setDraft(text, fromVoice);
     } finally {
       if (active === current) {
         active = null;
