@@ -18,8 +18,9 @@
       "MIRAI stands for Machine Intelligence for Reasoning, Automation, and Insight. " +
       "Mirai means future in Japanese. The project's tagline is Intelligence Beyond Tomorrow. " +
       "The site has a local clock, a Kivy-inspired click counter, and an Install app guide for Android. " +
-      "MIRAI Chat is available today. The product vision includes five future concepts: MIRAI Voice for spoken conversation, " +
-      "MIRAI Agent for approved tasks, MIRAI Memory for preferences across chats, MIRAI Vision for images, and MIRAI OS for a shared workspace across devices. " +
+      "MIRAI Voice supports dictation and reading replies aloud in compatible browsers. " +
+      "Voice and memory settings let people opt in to saved preferences on this device. " +
+      "The product vision includes MIRAI Agent for approved tasks, MIRAI Vision for images, and MIRAI OS for a shared workspace across devices. " +
       "You can answer questions, brainstorm, explain and help people plan in conversation. " +
       "You cannot see files, open apps, set alarms, browse or take actions outside this chat. " +
       "Be honest about limitations. Use the user's language and concise plain text. " +
@@ -30,13 +31,15 @@
   let active = null;
   let signedIn = false;
   let connecting = false;
+  const assistant = setupAssistant(setDraft, update);
 
   document.querySelectorAll("dialog .close").forEach(button => {
     button.onclick = () => button.closest("dialog").close();
   });
 
   function update() {
-    send.disabled = !signedIn || !question.value.trim() || !!active || !navigator.onLine;
+    byId("mic").disabled = !!active;
+    send.disabled = assistant.listening || !signedIn || !question.value.trim() || !!active || !navigator.onLine;
     send.hidden = !!active;
     stop.hidden = !active;
     byId("connection").hidden = signedIn;
@@ -129,6 +132,7 @@
   }
 
   function resetChat() {
+    assistant.stopAll();
     active = null;
     history = [];
     messages.replaceChildren();
@@ -139,9 +143,12 @@
 
   signOut.onclick = async () => {
     try {
+      assistant.stopAll();
       await window.puter.auth.signOut();
       signedIn = false;
+      const cleared = assistant.clearPreferences();
       resetChat();
+      if (!cleared) status.textContent = "Signed out. Clear site data to remove stored settings.";
     } catch {
       status.textContent = "Sign-out didn’t complete. Please try again.";
     }
@@ -157,8 +164,14 @@
   document.querySelectorAll("#open-chat, #try-chat").forEach(button => {
     button.onclick = openChat;
   });
+  byId("try-voice").onclick = () => {
+    openChat();
+    assistant.showVoiceHelp();
+  };
   if (location.hash === "#chat") openChat();
   dialog.addEventListener("close", () => {
+    if (dialog.open) return;
+    assistant.stopAll();
     if (location.hash === "#chat") window.history.replaceState(null, "", location.pathname + location.search);
   });
   window.addEventListener("offline", () => {
@@ -173,6 +186,7 @@
 
   byId("suggestions").onclick = event => {
     if (event.target.tagName !== "BUTTON") return;
+    if (assistant.listening) return;
     setDraft(event.target.textContent);
     if (!signedIn && !connect.disabled) connect.focus();
     else question.focus();
@@ -211,7 +225,8 @@
   byId("composer").onsubmit = async event => {
     event.preventDefault();
     const text = question.value.trim();
-    if (!text || !signedIn || active || !navigator.onLine) return;
+    if (assistant.listening || !text || !signedIn || active || !navigator.onLine) return;
+    assistant.stopAll();
     const user = { role: "user", content: text };
     appendMessage("user", text);
     const current = { body: appendMessage("assistant", "Thinking…") };
@@ -223,7 +238,7 @@
 
     let answer = "";
     try {
-      const stream = await window.puter.ai.chat([system, ...history, user], {
+      const stream = await window.puter.ai.chat([system, ...assistant.context(), ...history, user], {
         model: "gpt-4.1-mini",
         stream: true,
         max_tokens: 1200
@@ -241,6 +256,9 @@
       if (active !== current) return;
       if (!answer.trim()) throw new Error("Empty response");
       history = [...history, user, { role: "assistant", content: answer }].slice(-12);
+      const follow = conversation.scrollHeight - conversation.scrollTop - conversation.clientHeight < 60;
+      assistant.addPlayback(current.body, answer);
+      if (follow) conversation.scrollTop = conversation.scrollHeight;
     } catch (error) {
       if (active !== current) return;
       current.body.textContent = answer ? answer + "\n[Reply interrupted]" : "No reply received.";

@@ -1,0 +1,133 @@
+dialog .dialog-bar .close:focus-visible { outline-offset: 1px; outline-width: 2px; }
+#preferences-btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  border-radius: 50%;
+  position: relative;
+}
+#preferences-btn:hover { background: #ffffff12; }
+#preferences-btn.remembering::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  background: var(--sky);
+  border-radius: 50%;
+}
+#greeting { overflow-wrap: anywhere; }
+#voice-feedback {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 4px 8px;
+  font-size: 14px;
+  color: #c3e5ff;
+}
+#voice-status { overflow-wrap: anywhere; max-height: 11dvh; overflow: auto; }
+#cancel-dictation { color: var(--sky); padding: 8px; }
+#composer #mic { background: #193655; color: #aee2ff; flex-shrink: 0; }
+#composer #mic:enabled:hover { background: #25496a; }
+#composer #mic[aria-pressed="true"] { background: #ffb5b0; color: #3c161f; }
+#composer #mic[aria-pressed="true"] svg { display: none; }
+#composer #mic[aria-pressed="true"]::before { content: ""; background: currentColor; width: 13px; height: 13px; border-radius: 2px; }
+.mic-notice { text-align: center; margin: 8px auto 0; font-size: 12px; color: #b9cbe1; }
+.disclosure { margin-top: 2px; }
+.read-reply {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sky);
+  min-height: 36px;
+}
+.read-reply::before {
+  content: "";
+  width: 11px;
+  height: 12px;
+  background: currentColor;
+  clip-path: polygon(0 0,100% 50%,0 100%);
+}
+.read-reply[aria-pressed="true"]::before { clip-path: none; border-radius: 2px; }
+.read-reply:hover { color: white; }
+#preferences { width: min(94vw, 490px); overflow: hidden; }
+#preferences[open], #preference-form { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+#preference-form { grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+.settings-body { padding: 14px 24px 24px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.setting-line, .settings-actions { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+.setting-line { padding-block: 13px 9px; }
+.setting-line:has(#remember) { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 21px; }
+#preferences label { font-weight: 500; cursor: pointer; }
+#preferences p { color: #b9cbe1; font-size: 13px; line-height: 1.5; }
+#preferences #settings-status:not(:empty) { color: var(--sky); margin-top: 12px; }
+#preferences select, #preferences input[type="text"], #preferences textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+  background: #102238;
+  border: 1px solid #415e7c;
+  border-radius: 11px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+#preferences input::placeholder, #preferences textarea::placeholder { color: #94afcc; }
+#preferences input[type="checkbox"] {
+  appearance: none;
+  flex-shrink: 0;
+  background: #334862;
+  width: 44px;
+  height: 25px;
+  border-radius: 24px;
+  cursor: pointer;
+  margin: 0;
+  padding: 4px;
+}
+#preferences input[type="checkbox"]::before {
+  content: "";
+  display: block;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: white;
+}
+#preferences input:checked { background: var(--sky); }
+#preferences input:checked::before { transform: translateX(19px); background: #0e213a; }
+#profile label { display: block; margin: 14px 0 6px; font-size: 14px; }
+.settings-actions { padding: 14px 24px; border-top: 1px solid var(--line); font-size: 14px; }
+#preview-voice, #forget { color: var(--sky); font-size: 14px; font-weight: 500; padding-block: 6px; }
+#preview-voice:hover, #forget:hover { color: white; }
+#save-preferences {
+  background: var(--sky);
+  border-radius: 25px;
+  padding: 12px 19px;
+  margin-left: auto;
+  color: #071423;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#save-preferences:hover { background: white; }
+@media (max-width: 420px) {
+  #chat .dialog-bar { gap: 8px; padding-inline: 10px; }
+  #chat .dialog-bar img { width: 28px; }
+  #chat .dialog-bar h2 { margin-left: 0; font-size: 16px; }
+  .settings-body, .settings-actions { padding-inline: 16px; }
+  #composer { gap: 4px; }
+  #save-preferences { padding-inline: 13px; }
+}
+@media (max-width: 365px) {
+  #chat .dialog-bar img { display: none; }
+  #chat .dialog-bar button { font-size: 12px; }
+  #chat .dialog-bar .close { font-size: 24px; }
+  .mic-notice { font-size: 11px; }
+}
+@media (max-height: 680px) {
+  .settings-body { padding-block: 6px 16px; }
+  .setting-line { padding-block: 9px 6px; }
+  .settings-actions { padding-block: 10px; }
+}

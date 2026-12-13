@@ -11,6 +11,8 @@
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="chat.css">
+  <link rel="stylesheet" href="assistant.css">
+  <script defer src="assistant.js"></script>
   <script defer src="chat.js"></script>
   <script defer src="main.js"></script>
 </head>
@@ -91,7 +93,7 @@
     <section class="wrap section" id="vision" aria-labelledby="vision-title">
       <p class="eyebrow">Product vision</p>
       <h2 id="vision-title">From chat to a personal AI agent</h2>
-      <p class="body-copy">You can chat with MIRAI today. My goal is to build an agent that understands your priorities and acts with your permission.</p>
+      <p class="body-copy">Type or dictate a question, listen to the answer, and choose what MIRAI remembers about how you like to work.</p>
       <ul class="products">
         <li>
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -106,9 +108,9 @@
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M2 10v4m4-8v12m4-16v20m4-14v8m4-11v14m4-9v4"/>
           </svg>
-          <span>Concept</span>
+          <button id="try-voice" aria-haspopup="dialog">Try voice <span aria-hidden="true">↗</span></button>
           <h3>MIRAI Voice</h3>
-          <p>Talk hands-free. Ask “What’s next on my calendar?” and hear a quick briefing as you get ready.</p>
+          <p>Dictate a question, review it before sending, and listen to replies in supported browsers.</p>
         </li>
         <li>
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -123,9 +125,9 @@
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5"/>
           </svg>
-          <span>Concept</span>
+          <button id="try-memory" aria-haspopup="dialog">Set preferences <span aria-hidden="true">↗</span></button>
           <h3>MIRAI Memory</h3>
-          <p>Choose what MIRAI remembers across conversations, from your working hours to how you like your notes organized.</p>
+          <p>Choose how MIRAI addresses you and formats answers. Save your preferences in this browser and clear them anytime.</p>
         </li>
         <li>
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -181,6 +183,9 @@
     <div class="dialog-bar">
       <img src="mark.svg" width="34" height="28" alt="">
       <h2 id="chat-title">MIRAI</h2>
+      <button id="preferences-btn" aria-haspopup="dialog" aria-label="Voice and memory settings" title="Voice and memory">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>
+      </button>
       <button id="new-chat" hidden>New chat</button>
       <button id="sign-out" hidden>Sign out</button>
       <button class="close" aria-label="Close chat" autofocus>×</button>
@@ -188,7 +193,7 @@
     <div id="conversation" tabindex="0" aria-label="Chat history">
       <div id="welcome">
         <div class="orb" aria-hidden="true"></div>
-        <h3>What’s on your mind?</h3>
+        <h3 id="greeting">What’s on your mind?</h3>
         <p>Ask about MIRAI or start with a question of your own.</p>
         <div id="suggestions">
           <button>What does MIRAI stand for?</button>
@@ -204,15 +209,81 @@
         <button id="connect" disabled>Connecting…</button>
       </div>
       <p id="chat-status" role="status"></p>
+      <div id="voice-feedback" hidden>
+        <span id="voice-status" role="status"></span>
+        <button id="cancel-dictation" hidden>Cancel</button>
+      </div>
       <form id="composer">
+        <button type="button" id="mic" aria-label="Dictate message" title="Dictate message" aria-pressed="false" aria-describedby="mic-notice">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2" width="7" height="13" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-3 0h6"/></svg>
+        </button>
         <textarea id="question" aria-label="Message MIRAI" placeholder="Message MIRAI…" rows="1" maxlength="4000" autocomplete="off" required></textarea>
         <button id="send" type="submit" aria-label="Send message" disabled>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
         </button>
         <button type="button" id="stop" aria-label="Stop response" hidden>■</button>
       </form>
+      <p class="mic-notice" id="mic-notice">Your browser may send audio to its speech service.</p>
       <p class="disclosure">GPT-4.1 Mini via Puter · AI can make mistakes.</p>
     </div>
+  </dialog>
+
+  <dialog id="preferences" aria-labelledby="preferences-title">
+    <div class="dialog-bar">
+      <img src="mark.svg" width="34" height="28" alt="">
+      <h2 id="preferences-title">Voice &amp; memory</h2>
+      <button class="close" aria-label="Close settings">×</button>
+    </div>
+    <form id="preference-form" autocomplete="off">
+      <div class="settings-body">
+        <div class="setting-line">
+          <label for="voice-lang">Voice language</label>
+          <button id="preview-voice" type="button">Test voice</button>
+        </div>
+        <select id="voice-lang">
+          <option value="">Browser default</option>
+          <option value="en-IN">English (India)</option>
+          <option value="en-US">English (US)</option>
+          <option value="en-GB">English (UK)</option>
+          <option value="hi-IN">Hindi</option>
+          <option value="kn-IN">Kannada</option>
+          <option value="ml-IN">Malayalam</option>
+          <option value="ta-IN">Tamil</option>
+          <option value="te-IN">Telugu</option>
+          <option value="fr-FR">French</option>
+          <option value="ja-JP">Japanese</option>
+          <option value="es-ES">Spanish</option>
+        </select>
+        <label class="setting-line" for="auto-speak">Read replies aloud
+          <input type="checkbox" id="auto-speak" role="switch">
+        </label>
+        <p id="voice-help">Voices depend on your device. Your browser may process audio or text through an online speech service.</p>
+        <label class="setting-line" for="remember">Remember on this device
+          <input type="checkbox" id="remember" role="switch" aria-controls="profile">
+        </label>
+        <p>Off by default. When enabled, this browser saves your settings. Your name, reply style and notes go to Puter and the AI with each question. Anyone using this browser can see them.</p>
+        <div id="profile" hidden>
+          <label for="nickname">What should MIRAI call you?</label>
+          <input type="text" id="nickname" placeholder="Preferred name" maxlength="48">
+          <label for="style-choice">Reply style</label>
+          <select id="style-choice">
+            <option value="">Default</option>
+            <option>Short and direct</option>
+            <option>Step by step</option>
+            <option>Detailed with examples</option>
+            <option>Bullet points</option>
+          </select>
+          <label for="notes">Other preferences (optional)</label>
+          <textarea id="notes" rows="2" placeholder="For example, use Python in code examples." maxlength="220"></textarea>
+          <p>Leave out sensitive information. MIRAI doesn’t save chat history here.</p>
+        </div>
+        <p id="settings-status" role="status"></p>
+      </div>
+      <div class="settings-actions">
+        <button id="forget" type="button" hidden>Forget preferences</button>
+        <button id="save-preferences" type="submit">Save settings</button>
+      </div>
+    </form>
   </dialog>
 
   <dialog id="install" aria-labelledby="install-title">

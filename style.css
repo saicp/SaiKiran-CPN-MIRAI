@@ -155,7 +155,7 @@ h3 { font-weight: 500; font-size: 25px; letter-spacing: -.025em; }
   border: 1px solid var(--line);
   border-radius: 20px;
 }
-.products li:first-child {
+.products li:has(button) {
   background: radial-gradient(ellipse at top left, #123a57, #081726 80%);
   border-color: #65c3ff80;
 }
@@ -174,7 +174,7 @@ h3 { font-weight: 500; font-size: 25px; letter-spacing: -.025em; }
   text-transform: uppercase;
   letter-spacing: .15em;
 }
-#try-chat {
+.products button {
   background: none;
   border: 0;
   color: var(--sky);
@@ -183,7 +183,7 @@ h3 { font-weight: 500; font-size: 25px; letter-spacing: -.025em; }
   padding: 10px 0;
   margin-block: -10px;
 }
-#try-chat:hover { text-decoration: underline; text-underline-offset: 4px; }
+.products button:hover { text-decoration: underline; text-underline-offset: 4px; }
 .products h3, .products p { grid-column: 1 / -1; }
 .products h3 { margin-top: 24px; }
 .steps {

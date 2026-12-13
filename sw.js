@@ -1,8 +1,9 @@
 // Each project on the GitHub Pages origin shares Cache Storage.
 const prefix = "mirai:" + self.registration.scope + ":";
-const cacheName = prefix + "v4";
+const cacheName = prefix + "v5";
 const assets = new Set([
   "./", "index.html", "style.css", "main.js", "chat.css", "chat.js",
+  "assistant.css", "assistant.js",
   "mark.svg", "mirai.png", "mirai-qr.png", "manifest.webmanifest", "apple-touch-icon.png",
   "icon-192.png", "icon-512.png", "icon-maskable-512.png"
 ].map(path => new URL(path, self.registration.scope).href));

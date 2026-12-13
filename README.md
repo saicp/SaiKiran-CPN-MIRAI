@@ -4,7 +4,7 @@
 
 **Machine Intelligence for Reasoning, Automation, and Insight**
 
-MIRAI is Sai Kiran CP’s personal AI assistant project. Its website includes a text chatbot, a live local clock, an Android installation guide, and a browser demo inspired by a Python/Kivy project.
+MIRAI is Sai Kiran CP’s personal AI assistant project. Its website includes chat with voice controls and optional memory, a live local clock, an Android installation guide, and a browser demo inspired by a Python/Kivy project.
 
 ## Chat
 
@@ -13,6 +13,15 @@ Select **Chat with MIRAI** and sign in with Puter. Enter a question or choose a 
 The browser loads [Puter.js](https://docs.puter.com/AI/chat/) when chat opens. Puter handles authentication and sends chat requests to GPT-4.1 Mini. Each person uses their own [Puter allowance](https://docs.puter.com/user-pays-model/). Additional usage may cost money. The website needs no shared model API key.
 
 Project MIRAI keeps the conversation in page memory. Each request includes the current question and up to six recent completed turns. Closing the panel preserves the chat until you reload, start a new chat or sign out. Avoid sending secrets. Puter and the model provider process messages under their own policies. Stopping a reply stops displaying it and may still consume allowance.
+
+## Voice and memory
+
+Select the sliders icon in chat to adjust **Voice & memory**. You can also select **Set preferences** from the MIRAI Memory card.
+
+- **Dictate** with the microphone in a supported browser. Grant microphone access if prompted, speak, and review the draft before pressing Send. Cancel keeps your original draft. If dictation is unavailable, use your keyboard or its voice input.
+- **Read aloud** plays an individual reply. Choose a voice language, try **Test voice**, or enable **Read replies aloud** to listen automatically. Close chat or select **Stop reading** to stop playback. Browsers can restrict automatic playback and may send audio or text to their speech services. [Browser speech recognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition) varies by device.
+- **Remember on this device** is off by default. Voice settings last for the page session unless you enable memory and save. When enabled, the site saves those settings, your preferred name, reply style and notes to local storage in the current browser profile. Anyone using that profile may see them. Your name, style and notes accompany each AI request. Avoid sensitive details.
+- **Forget preferences** erases the saved settings. Signing out through MIRAI clears them too. To clear earlier messages from the current chat, select **New chat**. Clearing local data does not retract previously sent requests.
 
 ## Install on Android
 
@@ -29,6 +38,7 @@ The request uses a public counter key and omits cookies and the referrer. CountA
 From this directory, run `python -m http.server 8000 --bind 127.0.0.1` and open [the local website](http://127.0.0.1:8000/). No build step is needed.
 
 - `index.html`, `style.css` and `main.js` contain the homepage, clock and install flow.
-- `chat.js` and `chat.css` handle the conversation and the two dialogs.
+- `chat.js` and `chat.css` handle chat and installation.
+- `assistant.js` and `assistant.css` handle speech controls, optional memory and settings.
 - `manifest.webmanifest` and `sw.js` control installation and offline caching. Only listed public static files are cached.
 - Keep paths relative for GitHub Pages. If the public URL changes, update the site links and regenerate `mirai-qr.png`.
