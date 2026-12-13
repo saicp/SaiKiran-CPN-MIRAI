@@ -1,0 +1,170 @@
+﻿[hidden] { display: none !important; }
+.actions, #install-app, .dialog-bar, #suggestions, #connection, #composer {
+  display: flex;
+  align-items: center;
+}
+.actions { gap: 14px; }
+.actions button { margin: 0; gap: 10px; white-space: nowrap; }
+#install-app {
+  border: 1px solid #aecffa66;
+  background: #071625bb;
+  padding: 14px 22px;
+  border-radius: 32px;
+  font-weight: 500;
+}
+#install-app:hover, #suggestions button:hover { border-color: var(--sky); color: var(--sky); }
+@media (display-mode: standalone) {
+  #install-app { display: none; }
+}
+
+body:has(dialog[open]) { overflow: hidden; }
+dialog {
+  color: #f4f8ff;
+  background: #070f1d;
+  padding: 0;
+  width: min(94vw, 650px);
+  max-width: none;
+  max-height: 92vh;
+  max-height: 92dvh;
+  border: 1px solid #93c6ff4a;
+  border-radius: 24px;
+  box-shadow: 0 20px 110px #0009;
+}
+dialog::backdrop { background: #020711a8; backdrop-filter: blur(10px); }
+dialog button { background: transparent; border: none; padding: 0; }
+dialog button:hover, dialog a { color: var(--sky); }
+dialog a { text-decoration: underline; text-underline-offset: 3px; }
+dialog button:disabled { opacity: .55; cursor: default; }
+.dialog-bar {
+  padding: 14px 20px;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+  background: #091526;
+}
+.dialog-bar h2 { font-size: 19px; letter-spacing: .01em; margin: 0 auto 0 -6px; font-weight: 600; }
+.dialog-bar button { min-height: 40px; color: #c6d8ec; font-size: 14px; }
+.dialog-bar button:hover { color: white; }
+.dialog-bar .close { width: 40px; border-radius: 50%; background: #ffffff09; font: 26px/1 Arial, sans-serif; }
+.dialog-bar .close:hover { background: #ffffff22; }
+
+#chat[open] {
+  height: min(88dvh, 760px);
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr) auto;
+  overflow: hidden;
+}
+#conversation {
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  background: radial-gradient(ellipse at top, #12376455, transparent 75%);
+}
+#conversation:focus-visible { outline-offset: -3px; }
+#welcome { margin: auto; text-align: center; }
+.orb {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 19px;
+  background: url("mirai.png") 84% 54% / 360% auto;
+  border: 2px solid #a3ddff;
+  border-radius: 50%;
+  box-shadow: 0 0 28px #409eff80, inset 0 0 12px #64b9ff;
+}
+#welcome h3 { font-size: clamp(24px, 4vw, 31px); }
+#welcome p { margin: 6px auto 22px; color: #b7c8de; font-size: 15px; }
+#suggestions { flex-wrap: wrap; gap: 9px; justify-content: center; }
+#suggestions button {
+  font-size: 14px;
+  border: 1px solid #a0ceff4a;
+  border-radius: 30px;
+  padding: 10px 16px;
+  background: #152b465e;
+}
+#messages > div { width: fit-content; max-width: 94%; }
+#messages > div + div { margin-top: 22px; }
+#messages b { display: block; font-size: 13px; margin-bottom: 5px; color: var(--sky); }
+#messages p { white-space: pre-wrap; overflow-wrap: anywhere; }
+#messages .user { margin-left: auto; padding: 11px 18px; background: #153454; border-radius: 18px 18px 3px 18px; }
+#messages .user b { color: #d3e9ff; }
+.chat-bottom { padding: 12px 22px 14px; border-top: 1px solid var(--line); }
+#connection, .disclosure, #install-note { color: #b9cbe1; font-size: 13px; }
+#connection { gap: 14px; margin-bottom: 14px; }
+#connect {
+  flex-shrink: 0;
+  padding: 11px 15px;
+  color: #c5eaff;
+  background: #133452;
+  border: 1px solid #76bfff77;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+#connect:hover { background: #1c476a; color: white; }
+#chat-status:not(:empty) { color: #ffd897; font-size: 14px; margin-bottom: 12px; }
+#composer { background: #0d2035; border: 1px solid #a6d0ff55; border-radius: 23px; padding: 8px; gap: 8px; }
+#composer:focus-within { border-color: var(--sky); }
+#question {
+  background: transparent;
+  color: inherit;
+  border: none;
+  outline: none;
+  font: inherit;
+  line-height: 1.45;
+  resize: none;
+  flex: 1;
+  padding: 5px 8px;
+  min-width: 0;
+  max-height: min(130px, 18dvh);
+}
+#question::placeholder { color: #a5bad4; }
+#composer button { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--sky); color: #071423; }
+#composer button:enabled:hover { background: white; }
+.disclosure { text-align: center; font-size: 12px; margin-top: 8px; }
+
+#install { width: min(94vw, 470px); }
+.install-content { padding: 26px; }
+.scan { text-align: center; margin-bottom: 24px; }
+.scan img { margin: auto auto 14px; border-radius: 10px; }
+.install-content h3 { font-size: 21px; }
+.install-content ol { color: #cfdae8; padding-left: 20px; margin-block: 12px 22px; }
+.install-content li + li { margin-top: 10px; }
+#native-install { width: 100%; justify-content: center; margin-bottom: 16px; }
+
+@media (max-width: 850px) {
+  .actions { justify-content: center; }
+}
+@media (max-width: 680px) {
+  .actions { gap: 10px; }
+  .actions button, #install-app { font-size: 14px; line-height: 20px; padding: 13px 15px; gap: 8px; }
+  #install-app { padding-block: 12px; }
+  #chat[open] { width: 100%; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; }
+  .dialog-bar { padding: 10px 12px; gap: 12px; }
+  .dialog-bar h2 { font-size: 17px; }
+  #conversation { padding: 18px 16px; }
+  .chat-bottom { padding: 12px 12px max(10px, env(safe-area-inset-bottom)); }
+  #connection { flex-direction: column; gap: 9px; text-align: center; margin-bottom: 10px; }
+  #connect { width: 100%; }
+  .scan { display: none; }
+}
+@media (max-width: 370px) {
+  .actions button, #install-app { padding-inline: 11px; font-size: 13px; gap: 6px; }
+  .dialog-bar button { font-size: 13px; }
+}
+@media (max-height: 530px) {
+  .dialog-bar { padding-block: 4px; }
+  .disclosure { display: none; }
+  #connection { flex-direction: row; font-size: 12px; text-align: left; }
+  #connect { width: auto; max-width: 42%; padding: 7px; }
+  .chat-bottom { padding-block: 7px; max-height: 59dvh; overflow: auto; }
+}
+
+@media (max-height: 710px) and (max-width: 680px) {
+  .orb { width: 44px; height: 44px; margin-bottom: 10px; }
+  #welcome h3 { font-size: 21px; }
+  #welcome p { margin: 4px auto 14px; font-size: 14px; }
+  #suggestions button { padding-block: 8px; font-size: 13px; }
+  #conversation { padding-block: 12px; }
+}

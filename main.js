@@ -45,3 +45,38 @@ function display(n) {
 }
 document.querySelector("#clicker").onclick = () => display(count + 1);
 document.querySelector("#reset").onclick = () => display(0);
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  navigator.serviceWorker.register("./sw.js").catch(() => {
+    document.querySelector("#install-note").textContent =
+      "Offline setup is unavailable. You can still use MIRAI online.";
+  });
+}
+
+const installGuide = document.querySelector("#install");
+const installApp = document.querySelector("#install-app");
+const nativeInstall = document.querySelector("#native-install");
+let installEvent;
+installApp.onclick = () => installGuide.showModal();
+
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  installEvent = event;
+  nativeInstall.hidden = false;
+});
+
+nativeInstall.onclick = async () => {
+  const prompt = installEvent;
+  installEvent = null;
+  nativeInstall.hidden = true;
+  try {
+    await prompt.prompt();
+    if ((await prompt.userChoice).outcome === "accepted") installGuide.close();
+  } catch {
+    document.querySelector("#install-note").textContent = "Use the Chrome menu steps above to install MIRAI.";
+  }
+};
+
+window.addEventListener("appinstalled", () => {
+  installApp.hidden = true;
+  installGuide.close();
+});

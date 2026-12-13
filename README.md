@@ -1,16 +1,28 @@
 ﻿# Project MIRAI
 
+[Visit the website](https://saicp.github.io/SaiKiran-CPN-MIRAI/) · [Open chat](https://saicp.github.io/SaiKiran-CPN-MIRAI/#chat)
+
 **Machine Intelligence for Reasoning, Automation, and Insight**
 
-Project MIRAI is Sai Kiran CP’s concept for a future personal AI agent. This static website describes the vision and includes a browser demo inspired by his first Python/Kivy project.
+MIRAI is Sai Kiran CP’s personal AI assistant project. Its website includes a text chatbot, a live local clock, an Android installation guide, and a browser demo inspired by a Python/Kivy project.
 
-## Preview
+## Chat
 
-Open `index.html` in a browser. All assets are local and no build step is needed. The analog and 24-hour digital clocks use the visitor’s device time and local date.
+Select **Chat with MIRAI** and sign in with Puter. Enter a question or choose a prompt, then press Send. Use Shift+Enter for a new line. To start over, select **New chat**.
 
-## Files
+The browser loads [Puter.js](https://docs.puter.com/AI/chat/) when chat opens. Puter handles authentication and sends chat requests to GPT-4.1 Mini. Each person uses their own [Puter allowance](https://docs.puter.com/user-pays-model/). Additional usage may cost money. The website needs no shared model API key.
 
-- `index.html` contains the homepage, vision and creator sections.
-- `style.css` controls the responsive layout.
-- `main.js` updates the clock and handles the click counter.
-- `mark.svg` and `mirai.png` provide the logo and background artwork.
+Project MIRAI keeps the conversation in page memory. Each request includes the current question and up to six recent completed turns. Closing the panel preserves the chat until you reload, start a new chat or sign out. Avoid sending secrets. Puter and the model provider process messages under their own policies. Stopping a reply stops displaying it and may still consume allowance.
+
+## Install on Android
+
+Open the website in Chrome and tap **Install app**. If Chrome offers a native installation prompt, follow it. Otherwise use Chrome’s menu to install or add the website to your home screen. Once cached, the website shell works offline. Signing in and chatting require an internet connection.
+
+## Local development
+
+From this directory, run `python -m http.server 8000 --bind 127.0.0.1` and open [the local website](http://127.0.0.1:8000/). No build step is needed.
+
+- `index.html`, `style.css` and `main.js` contain the homepage, clock and install flow.
+- `chat.js` and `chat.css` handle the conversation and the two dialogs.
+- `manifest.webmanifest` and `sw.js` control installation and offline caching. Only listed public static files are cached.
+- Keep paths relative for GitHub Pages. If the public URL changes, update the site links and regenerate `mirai-qr.png`.
